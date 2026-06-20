@@ -7,5 +7,5 @@ metadata:
   creationTimestamp: "2026-06-20T12:45:12Z"
   name: app-config
   namespace: default
-  resourceVersion: "15332"
-  uid: 25f7ed71-2b77-4c4d-ab02-f7c2fb26b041
+  resourceVersion: ""
+  uid: 
