@@ -1,53 +1,113 @@
-# Kubernetes Learning Lab — Kind Cluster (nginx + ConfigMaps + Secrets)
+# Kubernetes DevOps Lab — Production-Style Kind Project
 
-## 📌 Overview
-This project demonstrates a local Kubernetes environment using Kind, focusing on core Kubernetes concepts:
-
-- Deployments (nginx replicas)
-- Services (NodePort exposure)
-- ConfigMaps (non-sensitive configuration)
-- Secrets (sensitive data handling)
-- Environment variable injection
-- Debugging workflows
+A production-style Kubernetes lab repository built on **Kind** to practice deployment workflows, configuration management, secrets handling, environment overlays, health probes, resource controls, and CI validation.
 
 ---
 
-## 🏗 Architecture
+## Overview
 
-- Kind Kubernetes cluster (local)
-- Nginx Deployment (3 replicas)
-- NodePort Service for exposure
-- ConfigMap for app configuration
-- Secret for credentials
+This repository upgrades a basic nginx Kubernetes lab into a **portfolio-grade DevOps project** with:
+
+- **Kustomize base + overlays** for `dev` and `prod`
+- **Dedicated namespace** isolation
+- **ConfigMap + Secret** driven configuration
+- **Readiness and liveness probes**
+- **CPU / memory requests and limits**
+- **GitHub Actions CI** for manifest validation
+- **Operational scripts** for deployment and cleanup
+- **Git-safe secret handling** via `secret.example.yaml`
 
 ---
 
-## 📦 Kubernetes Resources
-
+## Kubernetes Resources 
 ### Deployment
-- Runs nginx pods
-- Maintains replica count
-- Injects environment variables
+- **Runs nginx pods**
+- **Maintains replica count**
+- **Injects Environment variables**
 
-### Service
-- Selects pods via labels
-- Exposes application via NodePort
+## Service
+- **Selects pods  via labels** 
+- **Exposes application via NodePort**
 
-### ConfigMap
-- APP_MODE
-- LOG_LEVEL
+## ConfigMap
+- **APP_MOD**
+- **LOG_LEVEL**
 
-### Secret
-- DB_USER
-- DB_PASSWORD
+## Secret
+- **DB_USER**
+- **DB_PASSWORD**
+
+## Architecture
+
+### Core components
+- **Kind cluster** for local Kubernetes
+- **Namespace**: `ks-lab`
+- **Deployment**: nginx application
+- **Service**: NodePort service for exposure
+- **ConfigMap**: non-sensitive configuration (`APP_MODE`, `LOG_LEVEL`)
+- **Secret**: sensitive configuration (`DB_USER`, `DB_PASSWORD`)
+- **Kustomize overlays**: environment-specific behavior
+- **GitHub Actions**: manifest validation on push / PR
 
 ---
 
-## 🚀 Deployment Steps
+## Repository Structure
+
+```text
+ks-project-1/
+├── .github/
+│   └── workflows/
+│       └── ci.yaml
+├── app/
+│   └── README.md
+├── docs/
+│   ├── architecture.md
+│   ├── lab-notes.md
+│   └── troubleshooting.md
+├── k8s/
+│   ├── base/
+│   │   ├── namespace.yaml
+│   │   ├── configmap.yaml
+│   │   ├── deployment.yaml
+│   │   ├── service.yaml
+│   │   └── kustomization.yaml
+│   ├── overlays/
+│   │   ├── dev/
+│   │   │   ├── kustomization.yaml
+│   │   │   ├── patch-deployment.yaml
+│   │   │   └── patch-configmap.yaml
+│   │   └── prod/
+│   │       ├── kustomization.yaml
+│   │       ├── patch-deployment.yaml
+│   │       └── patch-configmap.yaml
+│   └── secrets/
+│       ├── .gitignore
+│       └── secret.example.yaml
+├── scripts/
+│   ├── deploy-dev.sh
+│   ├── deploy-prod.sh
+│   ├── cleanup.sh
+│   └── port-forward.sh
+├── .gitignore
+├── Makefile
+└── README.md
+```
+## Prerequisites
+
+### Install locally:
+
+- **Docker** 
+- **kind** 
+- **kubectl**
+- **Git**
+- *Optional:*
+        - **yq**: for YAML cleanup/manipulation
+
+##  quick Start
 
 ### 1. Create cluster
 ```bash
-kind create cluster --name glm-lab
+kind create cluster --name of-your-cluster
 ```
 
 ### 2. Apply manifests
@@ -62,48 +122,91 @@ kubectl get configmap
 kubectl get secrets
 ```
 
-### 4. Access application
+### 4.  Access nginx
 ```bash
-kubectl port-forward service/nginx-service 8080:80
+./scripts/port-forward.sh
 ```
 
 Open:
-http://localhost:8080
+  http://localhost:8080
 
----
+## Operational Commands
 
-## 🔐 Secrets Handling
-Secrets are injected into pods using:
+### Deploy Dev
+  ```bash
+  make deploy-dev
+  ```
 
-- secretKeyRef (env vars)
-- Stored in base64 format inside Kubernetes
+### Deploy Prod
+```bash
+make deploy-prod
+  ```
+### Render Prod manifests
+```bash
+make render-prod
+```
+### Show status 
+```bash
+make show status
+```
+### Port Forward
+```bash
+make port-forward
+```
+### Cleanup
+```bash 
+make cleanup
+```
+## Troubleshooting Cheatsheet
+### Check all resources
+```bash
+kubectl get all -n ks-lab
+```
+### Inspect deployment
+```bash
+kubectl describe deployment nginx-deployment -n ks-lab
+```
+### Inspect pods
+```bash 
+kubectl get pods -n ks-lab
+kubectl describe pod <pod-name> -n ks-lab
+kubectl logs <pod-name> -n ks-lab
+```
+### Inspect service and endpoints
+```bash
+kubectl describe svc nginx-service -n ks-lab
+kubectl get endpoints -n ks-lab
+```
+### Inspect ConfigMap / Secret
+```bash 
+kubectl describe configmap app-config -n ks-lab
+kubectl describe secret db-secret -n ks-lab
+```
+### Render Kustomize overlay
+```bash
+kubectl kustomize k8s/overlays/dev
+```
 
----
+## Roadmap
+### Planned Upgrades:
 
-## 🧪 Debugging Scenarios Practiced
+- **Add Ingress**
+- **Add TLS / cert-manager**
+- **Replace nginx with a real application container**
+- **Add GitHub Actions Kind smoke tests**
+- **Package manifests with Helm**
+- **Add observability:**
+  -  **test**
+  -   **Prometheus**
+  -   **Grafana**
+  -   **Loki**
+- **Add CD to VPS / cloud cluster:**
 
-- Service selector mismatch (no endpoints)
-- Wrong targetPort
-- ImagePullBackOff
-- YAML indentation issues
-- Pod inspection with describe/logs
 
----
-
-## 📚 Key Learnings
-
-- Kubernetes is declarative (desired state)
-- Labels & selectors are critical
-- Pods are ephemeral
-- Debugging relies on kubectl describe
-- Separation of config vs secrets
-
----
-
-## 🛠 Tech Stack
-
-- Kubernetes (Kind)
-- kubectl
-- Docker
-- YAML manifests
-
+## Author Notes
+This repository is part of a larger DevOps learning path covering:
+- **Docker and containerization**
+- **CI/CD pipelines**
+- **VPS deployments**
+- **Kubernetes operations**
+- **Future integration into larger backend / ISP platform systems**
